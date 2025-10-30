@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cylinder Volume Quiz (Pink Theme)</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            /* Latar belakang gradasi pink */
+            background: linear-gradient(135deg, #fce4ec, #f8bbd0);
+            color: #444; /* Ubah ke abu-abu tua agar lebih mudah dibaca */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 1rem;
+        }
+
+        .container {
+            background-color: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 600px;
+            overflow: hidden;
+        }
+
+        .content {
+            padding: 2.5rem;
+        }
+
+        h1, h2 {
+            /* Ubah warna header menjadi pink tua */
+            color: #ad1457;
+            text-align: center;
+            margin-top: 0;
+        }
+
+        /* Info Form */
+        #info-form div {
+            margin-bottom: 1rem;
+        }
+        #info-form label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+        #info-form input[type="text"] {
+            width: calc(100% - 20px);
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            font-size: 1rem;
+        }
+        /* Fokus input menjadi pink */
+        #info-form input[type="text"]:focus {
+            outline: none;
+            border-color: #f06292;
+        }
+
+        /* Quiz Area */
+        #question-text {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+        }
+        
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+        .option {
+            display: block;
+            background-color: #f8f9fa;
+            border: 2px solid #eee;
+            border-radius: 8px;
+            padding: 1rem;
+            cursor: pointer;
+            transition: background-color 0.2s, border-color 0.2s;
+        }
+        .option:hover {
+            background-color: #fce4ec; /* Hover pink muda */
+        }
+        .option input {
+            margin-right: 0.8rem;
+            /* Ubah warna radio button */
+            accent-color: #d81b60;
+        }
+
+        /* Feedback Area */
+        #feedback-area {
+            margin-top: 1.5rem;
+            padding: 1rem;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 500;
+            display: none; /* Hidden by default */
+        }
+        /* Feedback benar (pink muda) */
+        #feedback-area.correct {
+            background-color: #fce4ec;
+            color: #880e4f;
+            border: 1px solid #f8bbd0;
+        }
+        /* Feedback salah (merah tetap) */
+        #feedback-area.incorrect {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        /* Buttons */
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 1rem;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #ffffff;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 1.5rem;
+            transition: background-color 0.3s ease;
+        }
+        /* Tombol utama (pink tua) */
+        #start-btn, #submit-btn {
+            background-color: #d81b60;
+        }
+        #start-btn:hover, #submit-btn:hover {
+            background-color: #ad1457;
+        }
+        /* Tombol sekunder (pink muda) */
+        #next-btn, #restart-btn {
+            background-color: #f06292;
+        }
+        #next-btn:hover, #restart-btn:hover {
+            background-color: #ec407a;
+        }
+
+        /* Results */
+        #results-text {
+            font-size: 1.25rem;
+            text-align: center;
+        }
+        /* Skor (pink tua) */
+        #final-score {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #d81b60;
+        }
+
+        /* Utility */
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        
+        <div id="info-container" class="content">
+            <h1>Cylinder Volume Quiz</h1>
+            <div id="info-form">
+                <div>
+                    <label for="name">Name:</label>
+                    <input type="text" id="name" placeholder="Enter your name">
+                </div>
+                <div>
+                    <label for="school">School:</label>
+                    <input type="text" id="school" placeholder="Enter your school">
+                </div>
+                <button id="start-btn" class="btn">Start Quiz</button>
+            </div>
+        </div>
+
+        <div id="quiz-container" class="content hidden">
+            <h2 id="question-text"></h2>
+            <div class="options-container" id="options-container">
+                </div>
+            <button id="submit-btn" class="btn">Submit Answer</button>
+            <div id="feedback-area"></div>
+            <button id="next-btn" class="btn hidden">Next Question</button>
+        </div>
+
+        <div id="results-container" class="content hidden">
+            <h2>Quiz Complete!</h2>
+            <div id="results-text">
+                <p>Well done, <strong id="user-name"></strong> from <strong id="user-school"></strong>!</p>
+                <p>Your final score is:</p>
+                <p id="final-score">0 / 10</p>
+            </div>
+            <button id="restart-btn" class="btn">Try Again</button>
+        </div>
+
+    </div>
+
+    <script>
+        // --- 1. DEFINE QUIZ QUESTIONS ---
+        const quizQuestions = [
+            {
+                question: "What is the correct formula for the volume of a cylinder?",
+                options: [
+                    "V = π × r × h",
+                    "V = 2π × r × h",
+                    "V = π × r² × h",
+                    "V = π × d × h"
+                ],
+                answer: 2, // Index of the correct option
+                explanation: "The volume of a cylinder is found by multiplying the area of its circular base (A = πr²) by its height (h)."
+            },
+            {
+                question: "A cylinder has a radius (r) of 5 cm and a height (h) of 10 cm. What is its volume? (Use π ≈ 3.14)",
+                options: [
+                    "785 cm³",
+                    "157 cm³",
+                    "314 cm³",
+                    "78.5 cm³"
+                ],
+                answer: 0,
+                explanation: "V = πr²h = 3.14 × (5²) × 10 = 3.14 × 25 × 10 = 785 cm³."
+            },
+            {
+                question: "A cylinder has a radius (r) of 7 m and a height (h) of 10 m. What is its volume? (Use π ≈ 22/7)",
+                options: [
+                    "154 m³",
+                    "220 m³",
+                    "1540 m³",
+                    "490 m³"
+                ],
+                answer: 2,
+                explanation: "V = πr²h = (22/7) × (7²) × 10 = (22/7) × 49 × 10 = 22 × 7 × 10 = 1540 m³."
+            },
+            {
+                question: "A can has a *diameter* of 20 cm and a height of 10 cm. What is its volume? (Use π ≈ 3.14)",
+                options: [
+                    "6280 cm³",
+                    "3140 cm³",
+                    "12560 cm³",
+                    "314 cm³"
+                ],
+                answer: 1,
+                explanation: "The diameter (d) is 20 cm, so the radius (r) is 10 cm. V = πr²h = 3.14 × (10²) × 10 = 3.14 × 100 × 10 = 3140 cm³."
+            },
+            {
+                question: "If you double the *radius* of a cylinder, what happens to its volume?",
+                options: [
+                    "It doubles (2x)",
+                    "It triples (3x)",
+                    "It quadruples (4x)",
+                    "It stays the same"
+                ],
+                answer: 2,
+                explanation: "The volume formula uses r² (radius squared). If you double the radius from r to (2r), the new volume becomes π(2r)²h = π(4r²)h = 4(πr²h). The volume becomes 4 times larger."
+            },
+            {
+                question: "If you double the *height* of a cylinder, what happens to its volume?",
+                options: [
+                    "It doubles (2x)",
+                    "It quadruples (4x)",
+                    "It is halved (0.5x)",
+                    "It stays the same"
+                ],
+                answer: 0,
+                explanation: "The volume formula is directly proportional to height (h). If you double the height from h to (2h), the new volume becomes πr²(2h) = 2(πr²h). The volume doubles."
+            },
+            {
+                question: "A tank has a volume of 1,570 ft³ and a radius of 5 ft. What is its height? (Use π ≈ 3.14)",
+                options: [
+                    "10 ft",
+                    "15 ft",
+                    "20 ft",
+                    "25 ft"
+                ],
+                answer: 2,
+                explanation: "h = V / (πr²) = 1570 / (3.14 × 5²) = 1570 / (3.14 × 25) = 1570 / 78.5 = 20 ft."
+            },
+            {
+                question: "A cylinder has a volume of 628 cm³ and a height of 8 cm. What is its radius? (Use π ≈ 3.14)",
+                options: [
+                    "25 cm",
+                    "10 cm",
+                    "8 cm",
+                    "5 cm"
+                ],
+                answer: 3,
+                explanation: "First, find r²: r² = V / (πh) = 628 / (3.14 × 8) = 628 / 25.12 = 25. Then, find r: r = √25 = 5 cm."
+            },
+            {
+                question: "An oil drum has a volume of 200,000 cm³. How many liters is this? (1 Liter = 1,000 cm³)",
+                options: [
+                    "20 Liters",
+                    "200 Liters",
+                    "2,000 Liters",
+                    "0.2 Liters"
+                ],
+                answer: 1,
+                explanation: "To convert cm³ to Liters, you divide by 1,000. 200,000 / 1,000 = 200 Liters."
+            },
+            {
+                question: "A cylindrical cup has a base *area* of 50 cm² and a height of 10 cm. What is its volume?",
+                options: [
+                    "500 cm³",
+                    "50 cm³",
+                    "1570 cm³",
+                    "Cannot be determined"
+                ],
+                answer: 0,
+                explanation: "The formula is V = (Base Area) × h. The base area (πr²) is already given as 50 cm². So, V = 50 cm² × 10 cm = 500 cm³."
+            }
+        ];
+
+        // --- 2. GET DOM ELEMENTS ---
+        const infoContainer = document.getElementById('info-container');
+        const startBtn = document.getElementById('start-btn');
+        const nameInput = document.getElementById('name');
+        const schoolInput = document.getElementById('school');
+
+        const quizContainer = document.getElementById('quiz-container');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const submitBtn = document.getElementById('submit-btn');
+        const feedbackArea = document.getElementById('feedback-area');
+        const nextBtn = document.getElementById('next-btn');
+
+        const resultsContainer = document.getElementById('results-container');
+        const userNameEl = document.getElementById('user-name');
+        const userSchoolEl = document.getElementById('user-school');
+        const finalScoreEl = document.getElementById('final-score');
+        const restartBtn = document.getElementById('restart-btn');
+
+        // --- 3. QUIZ STATE VARIABLES ---
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let userName = "";
+        let userSchool = "";
+
+        // --- 4. FUNCTIONS ---
+
+        function startQuiz() {
+            userName = nameInput.value;
+            userSchool = schoolInput.value;
+            
+            if (userName === "" || userSchool === "") {
+                alert("Please enter your name and school.");
+                return;
+            }
+
+            userNameEl.textContent = userName;
+            userSchoolEl.textContent = userSchool;
+            infoContainer.classList.add('hidden');
+            quizContainer.classList.remove('hidden');
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            feedbackArea.style.display = 'none';
+            nextBtn.classList.add('hidden');
+            submitBtn.classList.remove('hidden');
+            optionsContainer.innerHTML = ''; 
+
+            const question = quizQuestions[currentQuestionIndex];
+            questionText.textContent = question.question;
+
+            question.options.forEach((option, index) => {
+                const label = document.createElement('label');
+                label.className = 'option';
+                label.innerHTML = `
+                    <input type="radio" name="option" value="${index}">
+                    ${option}
+                `;
+                optionsContainer.appendChild(label);
+            });
+        }
+
+        function submitAnswer() {
+            const selectedOption = document.querySelector('input[name="option"]:checked');
+            
+            if (!selectedOption) {
+                alert("Please select an answer.");
+                return;
+            }
+
+            const answerIndex = parseInt(selectedOption.value);
+            const question = quizQuestions[currentQuestionIndex];
+
+            if (answerIndex === question.answer) {
+                score++;
+                feedbackArea.textContent = `Correct! ${question.explanation}`;
+                feedbackArea.className = 'correct';
+            } else {
+                feedbackArea.textContent = `Incorrect. ${question.explanation}`;
+                feedbackArea.className = 'incorrect';
+            }
+
+            feedbackArea.style.display = 'block';
+            submitBtn.classList.add('hidden');
+            nextBtn.classList.remove('hidden');
+
+            document.querySelectorAll('input[name="option"]').forEach(input => {
+                input.disabled = true;
+            });
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+            
+            if (currentQuestionIndex < quizQuestions.length) {
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            quizContainer.classList.add('hidden');
+            resultsContainer.classList.remove('hidden');
+            finalScoreEl.textContent = `${score} / ${quizQuestions.length}`;
+        }
+
+        function restartQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            nameInput.value = '';
+            schoolInput.value = '';
+            resultsContainer.classList.add('hidden');
+            infoContainer.classList.remove('hidden');
+        }
+
+        // --- 5. EVENT LISTENERS ---
+        startBtn.addEventListener('click', startQuiz);
+        submitBtn.addEventListener('click', submitAnswer);
+        nextBtn.addEventListener('click', nextQuestion);
+        restartBtn.addEventListener('click', restartQuiz);
+
+    </script>
+</body>
+</html>
